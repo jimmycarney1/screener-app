@@ -12,7 +12,6 @@
 
 (function () {
   const form = document.getElementById("rsvp-form");
-  if (!form) return; // RSVP form is paused on this page
   const comingDetails = document.getElementById("coming-details");
   const comingRadios = form.querySelectorAll('input[name="coming"]');
   const msg = document.getElementById("form-msg");
