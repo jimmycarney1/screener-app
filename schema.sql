@@ -49,3 +49,16 @@ CREATE TABLE IF NOT EXISTS room_caps (
   room TEXT PRIMARY KEY,
   cap  INTEGER NOT NULL
 );
+
+-- Videographers we're talking to (admin tracker)
+CREATE TABLE IF NOT EXISTS videographers (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  url        TEXT,
+  contact    TEXT,
+  quote      TEXT,
+  status     TEXT NOT NULL DEFAULT 'Reached out',
+  notes      TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

@@ -72,6 +72,16 @@ export async function onRequestGet(context) {
     todos = t.results || [];
   } catch (_) {}
 
+  let videographers = [];
+  try {
+    const v = await env.DB.prepare(
+      `SELECT id, name, url, contact, quote, status, notes, updated_at FROM videographers
+        ORDER BY CASE status WHEN 'Booked' THEN 0 WHEN 'Quote received' THEN 1 WHEN 'Talking' THEN 2
+                 WHEN 'Reached out' THEN 3 ELSE 4 END, name COLLATE NOCASE`
+    ).all();
+    videographers = v.results || [];
+  } catch (_) {}
+
   let gameIdeas = [];
   try {
     const g = await env.DB.prepare(
@@ -86,7 +96,7 @@ export async function onRequestGet(context) {
     (c.results || []).forEach((r) => (roomCaps[r.room] = r.cap));
   } catch (_) {}
 
-  return new Response(render(rows, todos, gameIdeas, roomCaps), {
+  return new Response(render(rows, todos, gameIdeas, roomCaps, videographers), {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
   });
 }
@@ -225,7 +235,84 @@ function roomsSection(rows, caps) {
     </section>`;
 }
 
-function render(rows, todos, gameIdeas, roomCaps = {}) {
+const V_STATUSES = ["Reached out", "Talking", "Quote received", "Booked", "Passed"];
+const V_ICON = { "Reached out": "📨", Talking: "💬", "Quote received": "💵", Booked: "✅", Passed: "🚫" };
+
+function vStatusSelect(name, current) {
+  return `<select name="${name}">${V_STATUSES.map(
+    (s) => `<option value="${s}"${s === current ? " selected" : ""}>${V_ICON[s]} ${s}</option>`
+  ).join("")}</select>`;
+}
+
+function vFields(v = {}) {
+  return `
+    <label>Name<input type="text" name="name" value="${esc(v.name || "")}" required maxlength="120" /></label>
+    <label>Link (YouTube, Instagram, site)<input type="text" name="url" value="${esc(v.url || "")}" placeholder="https://…" maxlength="500" /></label>
+    <label>Contact<input type="text" name="contact" value="${esc(v.contact || "")}" placeholder="Name, email or phone" maxlength="200" /></label>
+    <label>Quote<input type="text" name="quote" value="${esc(v.quote || "")}" placeholder="e.g. $2,500 for 8 hrs" maxlength="120" /></label>
+    <label>Status${vStatusSelect("status", v.status || "Reached out")}</label>
+    <label class="v-notes">Notes<textarea name="notes" rows="3" maxlength="2000" placeholder="Style, availability, what they include…">${esc(v.notes || "")}</textarea></label>`;
+}
+
+function videographersSection(list) {
+  const counts = {};
+  list.forEach((v) => (counts[v.status] = (counts[v.status] || 0) + 1));
+  const pills = V_STATUSES.filter((s) => counts[s])
+    .map((s) => `<span class="pill v-${s.replace(/\s+/g, "-").toLowerCase()}">${V_ICON[s]} ${s} <b>${counts[s]}</b></span>`)
+    .join("");
+  const cards = list
+    .map((v) => {
+      const cls = "v-" + (v.status || "").replace(/\s+/g, "-").toLowerCase();
+      let host = "";
+      try { host = v.url ? new URL(v.url).hostname.replace(/^www\./, "") : ""; } catch (_) {}
+      const handle = v.url && /youtube\.com\/@/i.test(v.url) ? decodeURIComponent(v.url.split("/@")[1].split(/[/?#]/)[0]) : "";
+      return `<article class="vcard ${cls}">
+        <div class="vcard-top">
+          <h3>${esc(v.name)}</h3>
+          <form method="post" action="/api/videographers" class="v-quick">
+            <input type="hidden" name="action" value="update" />
+            <input type="hidden" name="id" value="${v.id}" />
+            ${["name", "url", "contact", "quote", "notes"].map((f) => `<input type="hidden" name="${f}" value="${esc(v[f] || "")}" />`).join("")}
+            ${vStatusSelect("status", v.status)}
+          </form>
+        </div>
+        ${v.url ? `<a class="v-link" href="${esc(v.url)}" target="_blank" rel="noopener">${host.includes("youtube") ? "▶️" : "🔗"} ${esc(handle ? "@" + handle : host || v.url)}</a>` : ""}
+        <dl class="v-meta">
+          ${v.contact ? `<dt>Contact</dt><dd>${esc(v.contact)}</dd>` : ""}
+          ${v.quote ? `<dt>Quote</dt><dd>${esc(v.quote)}</dd>` : ""}
+        </dl>
+        ${v.notes ? `<p class="v-notes-text">${esc(v.notes)}</p>` : ""}
+        <details class="v-edit"><summary>✏️ Edit</summary>
+          <form method="post" action="/api/videographers" class="v-form">
+            <input type="hidden" name="action" value="update" />
+            <input type="hidden" name="id" value="${v.id}" />
+            ${vFields(v)}
+            <div class="v-actions"><button type="submit">Save</button></div>
+          </form>
+          <form method="post" action="/api/videographers" onsubmit="return confirm('Remove ${esc(v.name).replace(/'/g, "")} from the list?');">
+            <input type="hidden" name="action" value="delete" />
+            <input type="hidden" name="id" value="${v.id}" />
+            <button class="v-del" type="submit">Remove</button>
+          </form>
+        </details>
+      </article>`;
+    })
+    .join("");
+  return `<section class="card" id="videographers">
+      <h2><span class="medal">🎥</span> Videographers <span class="cnt">${list.length} total</span></h2>
+      ${pills ? `<div class="tally">${pills}</div>` : ""}
+      <details class="v-add"${list.length ? "" : " open"}><summary>+ Add a videographer</summary>
+        <form method="post" action="/api/videographers" class="v-form">
+          <input type="hidden" name="action" value="add" />
+          ${vFields()}
+          <div class="v-actions"><button type="submit">Add videographer</button></div>
+        </form>
+      </details>
+      <div class="v-grid">${cards || '<p class="hint">No videographers yet.</p>'}</div>
+    </section>`;
+}
+
+function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
   let invited = rows.length;
   let responded = 0;
   let coming = 0;
@@ -366,6 +453,32 @@ function render(rows, todos, gameIdeas, roomCaps = {}) {
       border-radius: 0.8rem; padding: 0.6rem 0.8rem; }
     .todo-text { flex: 1; font-weight: 500; }
     .todo.done .todo-text { text-decoration: line-through; color: #8aa0ad; }
+    /* Videographers */
+    .v-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+    .vcard { background: #fff; border: 2px solid #e3eef4; border-left: 6px solid #9fb3c0; border-radius: 0.9rem; padding: 0.8rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .vcard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .vcard h3 { font-size: 1.05rem; color: var(--ink); }
+    .vcard.v-talking { border-left-color: var(--ocean); }
+    .vcard.v-quote-received { border-left-color: var(--sun); }
+    .vcard.v-booked { border-left-color: var(--green); background: #f3fbf6; }
+    .vcard.v-passed { opacity: 0.6; }
+    .v-quick select, .v-form select { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.4rem; border-radius: 0.5rem; border: 1.5px solid #d8e6ee; background: #fff; }
+    .v-link { color: var(--ocean); font-weight: 600; text-decoration: none; word-break: break-all; }
+    .v-meta { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; font-size: 0.9rem; }
+    .v-meta dt { color: #8aa0ad; font-weight: 600; }
+    .v-notes-text { font-size: 0.9rem; white-space: pre-wrap; background: var(--sand); border-radius: 0.6rem; padding: 0.45rem 0.6rem; }
+    .v-edit summary, .v-add summary { cursor: pointer; font-weight: 600; color: var(--ocean-deep); font-size: 0.9rem; }
+    .v-add { margin-top: 0.2rem; }
+    .v-add summary { font-size: 1rem; }
+    .v-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; margin: 0.6rem 0; }
+    .v-form label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.8rem; font-weight: 600; color: #5b6b76; }
+    .v-form input, .v-form textarea { font: inherit; font-size: 0.92rem; padding: 0.45rem 0.55rem; border: 1.5px solid #d8e6ee; border-radius: 0.55rem; color: var(--ink); }
+    .v-form .v-notes { grid-column: 1 / -1; }
+    .v-actions { grid-column: 1 / -1; }
+    .v-actions button { font: inherit; font-weight: 600; background: var(--ocean); color: #fff; border: none; border-radius: 0.7rem; padding: 0.5rem 1.1rem; cursor: pointer; }
+    .v-del { font: inherit; font-size: 0.82rem; background: none; border: none; color: var(--coral); cursor: pointer; text-decoration: underline; padding: 0; }
+    .pill.v-booked b { color: var(--green); }
+
     /* Room assignments */
     .legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
     .legend .lg { border-radius: 999px; padding: 0.3rem 0.8rem; font-weight: 600; font-size: 0.88rem; border: 2px solid; }
@@ -413,6 +526,8 @@ function render(rows, todos, gameIdeas, roomCaps = {}) {
 
     ${listSection({ icon: "💡", title: "Game Ideas", endpoint: "/api/gameideas", items: gameIdeas, placeholder: "No ideas yet — drop the first game idea here.", addLabel: "Add a game idea…", openLabel: "to try" })}
 
+    ${videographersSection(videographers)}
+
     <section class="card">
       <h2><span class="medal">🏟️</span> Team Builder</h2>
       <p class="hint">Drag a name (on your phone: press and hold, then drag) into a team's roster, into the <b>👑 Captain</b> slot to make them captain, or into <b>🚫 Not Playing</b> for folks sitting out. Max ${CAP} per team (captain included). Saves automatically. (Teams are 1–8 for now; we'll make them countries later.)</p>
@@ -455,6 +570,7 @@ function render(rows, todos, gameIdeas, roomCaps = {}) {
     const rooms = document.getElementById("rooms");
     const roomsMsg = document.getElementById("rooms-msg");
     const ROOTS = [board, rooms].filter(Boolean);
+    document.querySelectorAll(".v-quick select").forEach((sel) => sel.addEventListener("change", () => sel.form.submit()));
     let dragId = null;
     let dragEl = null;
 
