@@ -388,3 +388,27 @@ body {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- Fit fixes: one-line title, no clipped names, seamless shimmer ---------- */
+.duo-hero .title {
+  white-space: nowrap;
+  font-size: clamp(1.7rem, 9.4vw, 5.6rem);
+}
+.duo-hero .title .jp { transform: rotate(-3deg); }
+.who { font-size: clamp(1.55rem, 7.4vw, 3.6rem); }
+.duo-hero .kicker {
+  background: linear-gradient(90deg, var(--duo-a), var(--gold), var(--duo-b), var(--duo-a)) 0 0 / 200% 100% repeat-x;
+  animation: shimmer-loop 4s linear infinite;
+}
+.duo-hero .title .jp {
+  background: linear-gradient(90deg, var(--duo-a), var(--gold), var(--duo-b), var(--duo-a)) 0 0 / 200% 100% repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer-loop 5s linear infinite;
+}
+@keyframes shimmer-loop { to { background-position: 200% 0; } }
+@media (max-width: 420px) {
+  .half { padding: 0.8rem 0.75rem; }
+  .half-l { padding-right: 1.5rem; }
+  .half-r { padding-left: 1.5rem; }
+}
