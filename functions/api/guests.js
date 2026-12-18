@@ -1,4 +1,4 @@
-// POST /api/guests — add or remove a guest (admin only, HTTP Basic Auth).
+// POST /api/guests — add, remove, approve or match a guest (admin only, HTTP Basic Auth).
 // Used by simple HTML forms on /admin, so it redirects back there.
 
 function normalize(name) {
@@ -45,6 +45,39 @@ export async function onRequestPost(context) {
       )
         .bind(name, normalize(name), email, phone)
         .run();
+    }
+  } else if (action === "approve") {
+    // Keep an unlisted sign-up as a brand-new guest.
+    const id = Number(form.get("id"));
+    if (Number.isInteger(id)) {
+      await env.DB.prepare("UPDATE guests SET unlisted = 0 WHERE id = ?").bind(id).run();
+    }
+  } else if (action === "match") {
+    // Fold an unlisted sign-up into a guest on the invite list.
+    const from = Number(form.get("id"));
+    const into = Number(form.get("into"));
+    if (Number.isInteger(from) && Number.isInteger(into) && from !== into) {
+      const src = await env.DB.prepare("SELECT id, name, name_key, email, phone FROM guests WHERE id = ? AND unlisted = 1").bind(from).first();
+      const dst = await env.DB.prepare("SELECT id, name FROM guests WHERE id = ?").bind(into).first();
+      if (src && dst) {
+        const srcRsvp = await env.DB.prepare("SELECT id FROM rsvps WHERE guest_id = ?").bind(from).first();
+        const stmts = [];
+        if (srcRsvp) {
+          // The sign-up's own answers win over anything already on the list entry.
+          stmts.push(env.DB.prepare("DELETE FROM rsvps WHERE guest_id = ?").bind(into));
+          stmts.push(env.DB.prepare("UPDATE rsvps SET guest_id = ?, name = ? WHERE guest_id = ?").bind(into, dst.name, from));
+        }
+        stmts.push(env.DB.prepare("UPDATE rsvps SET rsvp_by = ? WHERE rsvp_by = ?").bind(into, from));
+        stmts.push(env.DB.prepare(
+          "UPDATE guests SET email = COALESCE(email, ?), phone = COALESCE(phone, ?) WHERE id = ?"
+        ).bind(src.email, src.phone, into));
+        stmts.push(env.DB.prepare(
+          "INSERT INTO guest_aliases (name_key, guest_id) VALUES (?, ?) ON CONFLICT(name_key) DO UPDATE SET guest_id = excluded.guest_id"
+        ).bind(src.name_key, into));
+        stmts.push(env.DB.prepare("UPDATE guest_aliases SET guest_id = ? WHERE guest_id = ?").bind(into, from));
+        stmts.push(env.DB.prepare("DELETE FROM guests WHERE id = ?").bind(from));
+        await env.DB.batch(stmts);
+      }
     }
   } else if (action === "delete") {
     const id = Number(form.get("id"));

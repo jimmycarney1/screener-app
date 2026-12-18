@@ -51,7 +51,7 @@ export async function onRequestGet(context) {
   let rows = [];
   try {
     const res = await env.DB.prepare(
-      `SELECT g.id, g.name, g.team, g.is_captain, g.email, g.phone, g.room,
+      `SELECT g.id, g.name, g.team, g.is_captain, g.email, g.phone, g.room, g.unlisted,
               r.coming, r.competing, r.arrive, r.depart, r.note, r.game_ideas, r.updated_at,
               b.name AS rsvp_by_name
          FROM guests g
@@ -313,13 +313,16 @@ function videographersSection(list) {
 }
 
 function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
+  const allRows = rows;
+  const unlisted = rows.filter((r) => r.unlisted);
+  rows = rows.filter((r) => !r.unlisted); // invite list only: team board, rooms, counts
   let invited = rows.length;
   let responded = 0;
   let coming = 0;
   let competing = 0;
 
-  // Roster table
-  const body = rows
+  // Roster table (everyone, unlisted sign-ups flagged)
+  const body = allRows
     .map((r) => {
       const has = r.coming != null;
       if (has) responded++;
@@ -349,7 +352,7 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
         : "—";
 
       return `<tr>
-        <td>${esc(r.name)}</td>
+        <td>${esc(r.name)}${r.unlisted ? ' <span class="unl-badge" title="Not on the invite list yet">✋ not on list</span>' : ""}</td>
         <td>${status}${via}</td>
         <td>${compete}</td>
         <td>${arrive}</td>
@@ -369,6 +372,37 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
       </tr>`;
     })
     .join("");
+
+  // Sign-ups that didn't match the invite list
+  const matchOpts = rows
+    .map((g) => `<option value="${g.id}">${esc(g.name)}${g.coming != null ? " (already RSVP'd)" : ""}</option>`)
+    .join("");
+  const matchPanel = unlisted.length
+    ? `<div class="match-box">
+        <h3>✋ Needs matching <span class="cnt">${unlisted.length}</span></h3>
+        <p class="hint">These names were typed at RSVP check-in but aren't on the invite list. Match each to the right person (their RSVP and contact info move over, and the name they typed keeps working), or keep them as a new guest.</p>
+        ${unlisted
+          .map((u) => {
+            const st = u.coming == null ? "no RSVP yet" : u.coming === "yes" ? "Coming" : "Not coming";
+            const via = u.rsvp_by_name ? " · via " + esc(u.rsvp_by_name) : "";
+            return `<div class="match-row">
+              <div class="match-who"><b>${esc(u.name)}</b><span>${st}${via}</span></div>
+              <form method="post" action="/api/guests" class="match-form">
+                <input type="hidden" name="action" value="match" />
+                <input type="hidden" name="id" value="${u.id}" />
+                <select name="into" required><option value="">Match to…</option>${matchOpts}</select>
+                <button type="submit">Match</button>
+              </form>
+              <form method="post" action="/api/guests">
+                <input type="hidden" name="action" value="approve" />
+                <input type="hidden" name="id" value="${u.id}" />
+                <button type="submit" class="keep-btn">Keep as new guest</button>
+              </form>
+            </div>`;
+          })
+          .join("")}
+      </div>`
+    : "";
 
   // Team board
   const byTeam = { 0: [], "-1": [] };
@@ -518,6 +552,17 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
     .legend .st-none { background: #f3f6f8; }
     .legend .st-no { background: #fdf1f0; }
     .room-cell { white-space: nowrap; font-size: 0.85rem; }
+    .unl-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; color: #a3166a; background: #ffe3f1; border-radius: 999px; padding: 0.05rem 0.5rem; white-space: nowrap; }
+    .match-box { background: #fff7e0; border: 2px dashed #f0c84a; border-radius: 1rem; padding: 0.9rem; margin-bottom: 1.3rem; }
+    .match-box h3 { font-size: 1.05rem; margin-bottom: 0.3rem; display: flex; gap: 0.5rem; align-items: center; }
+    .match-box .cnt { font-size: 0.82rem; background: #fff; border-radius: 0.6rem; padding: 0.1rem 0.5rem; color: var(--coral); }
+    .match-row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; background: #fff; border-radius: 0.8rem; padding: 0.55rem 0.7rem; margin-top: 0.5rem; }
+    .match-who { display: flex; flex-direction: column; min-width: 150px; flex: 1 1 150px; }
+    .match-who span { font-size: 0.8rem; color: #6a7f8c; }
+    .match-form { display: flex; gap: 0.4rem; flex: 2 1 240px; }
+    .match-form select { flex: 1; font: inherit; font-size: 0.9rem; padding: 0.35rem; border-radius: 0.55rem; border: 1.5px solid #d8e6ee; }
+    .match-row button { font: inherit; font-weight: 700; font-size: 0.85rem; border: none; border-radius: 0.6rem; padding: 0.4rem 0.8rem; cursor: pointer; background: var(--ocean); color: #fff; }
+    .match-row .keep-btn { background: none; color: var(--ocean-deep); border: 1.5px solid #d8cdf0; }
     .todo-check { background: none; border: none; font-size: 1.25rem; cursor: pointer; line-height: 1; color: var(--ocean-deep); }
   </style>
   <link rel="stylesheet" href="/admin-duos.css" />
@@ -551,7 +596,9 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
         <span class="pill"><b>${responded}</b> responded</span>
         <span class="pill"><b>${coming}</b> coming</span>
         <span class="pill"><b>${competing}</b> competing</span>
+        ${unlisted.length ? `<span class="pill unl"><b>${unlisted.length}</b> to match</span>` : ""}
       </div>
+      ${matchPanel}
       <form class="add-form" method="post" action="/api/guests">
         <input type="hidden" name="action" value="add" />
         <input type="text" name="name" placeholder="Add a guest's name…" required />

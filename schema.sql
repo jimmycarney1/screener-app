@@ -62,3 +62,12 @@ CREATE TABLE IF NOT EXISTS videographers (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Names typed at RSVP check-in that weren't on the invite list (unlisted = 1),
+-- waiting to be matched by hand in /admin. Matching leaves an alias so the
+-- typed name keeps signing in as the matched guest.
+-- ALTER TABLE guests ADD COLUMN unlisted INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS guest_aliases (
+  name_key TEXT PRIMARY KEY,
+  guest_id INTEGER NOT NULL
+);

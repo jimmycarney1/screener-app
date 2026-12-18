@@ -73,26 +73,32 @@ export async function onRequestPost(context) {
     const note = (data.note || "").toString().slice(0, 500);
     const gameIdeas = (data.gameIdeas || "").toString().slice(0, 500);
 
-    // Resolve plus-one names against the guest list before saving anything.
+    // Resolve plus-one names against the guest list (and hand-matched aliases).
+    // Names we don't know are added as unlisted guests for matching in /admin.
     const plusNames = (Array.isArray(data.plusOnes) ? data.plusOnes : [])
-      .map((n) => (n || "").toString().trim().slice(0, 120))
+      .map((n) => (n || "").toString().trim().replace(/\s+/g, " ").slice(0, 120))
       .filter(Boolean)
       .slice(0, 6);
+    const selfKey = guest.name.toLowerCase().replace(/\s+/g, " ");
     const plusGuests = [];
-    const unknown = [];
     for (const n of plusNames) {
-      const key = n.toLowerCase().replace(/\s+/g, " ");
-      const g = await env.DB.prepare(
+      const key = n.toLowerCase();
+      if (key === selfKey) continue;
+      let g = await env.DB.prepare(
         "SELECT id, name FROM guests WHERE name_key = ? AND id <> ? ORDER BY id LIMIT 1"
       ).bind(key, guest.id).first();
       if (!g) {
-        if (key !== guest.name.toLowerCase().replace(/\s+/g, " ")) unknown.push(n);
-        continue;
+        g = await env.DB.prepare(
+          "SELECT g.id, g.name FROM guest_aliases a JOIN guests g ON g.id = a.guest_id WHERE a.name_key = ? AND g.id <> ?"
+        ).bind(key, guest.id).first();
+      }
+      if (!g) {
+        const res = await env.DB.prepare(
+          "INSERT INTO guests (name, name_key, unlisted) VALUES (?, ?, 1)"
+        ).bind(n, key).run();
+        g = { id: res.meta.last_row_id, name: n };
       }
       if (!plusGuests.some((x) => x.id === g.id)) plusGuests.push(g);
-    }
-    if (unknown.length) {
-      return json({ error: "Not on the guest list: " + unknown.join(", "), unknown }, 400);
     }
 
     await env.DB.prepare(

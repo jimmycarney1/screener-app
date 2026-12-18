@@ -1,5 +1,5 @@
 // POST /api/signin — check the site password, match a typed name against the
-// guest list and, on success, set a signed cookie tying the visitor to that guest.
+// guest list (or add it, flagged for manual matching) and, set a signed cookie tying the visitor to that guest.
 // This is the only gate for RSVPing; the site's pages themselves are public.
 
 function normalize(name) {
@@ -30,17 +30,21 @@ export async function onRequestPost(context) {
   const data = await request.json().catch(() => ({}));
   const password = (data && data.password ? data.password : "").toString();
   // SITE_PASSWORD plus any extra accepted passwords in SITE_PASSWORD_ALT (comma-separated).
+  // SITE_PASSWORD plus any extra accepted passwords in SITE_PASSWORD_ALT (comma-separated).
+  // Case-insensitive so phone auto-capitalization ("Jimphi") still works.
   const accepted = [env.SITE_PASSWORD, ...(env.SITE_PASSWORD_ALT || "").split(",")]
-    .map((p) => (p || "").trim())
+    .map((p) => (p || "").trim().toLowerCase())
     .filter(Boolean);
-  if (!env.SITE_PASSWORD || !accepted.includes(password)) {
+  if (!env.SITE_PASSWORD || !accepted.includes(password.trim().toLowerCase())) {
     return json({ ok: false, error: "Wrong password" }, 401);
   }
-  const key = normalize((data && data.name ? data.name : "").toString());
+  const typed = (data && data.name ? data.name : "").toString().trim().replace(/\s+/g, " ").slice(0, 120);
+  const key = normalize(typed);
   if (!key) return json({ ok: false, error: "Please enter your name." }, 400);
 
-  // Prefer a matching guest who hasn't RSVP'd yet (handles duplicate first names).
-  const guest = await env.DB.prepare(
+  // 1) Someone on the list with this name — prefer one who hasn't RSVP'd yet
+  //    (handles duplicate first names).
+  let guest = await env.DB.prepare(
     `SELECT g.id, g.name
        FROM guests g
        LEFT JOIN rsvps r ON r.guest_id = g.id
@@ -51,7 +55,20 @@ export async function onRequestPost(context) {
     .bind(key)
     .first();
 
-  if (!guest) return json({ ok: false, error: "Name not found" }, 404);
+  // 2) A name we've already matched by hand in /admin.
+  if (!guest) {
+    guest = await env.DB.prepare(
+      "SELECT g.id, g.name FROM guest_aliases a JOIN guests g ON g.id = a.guest_id WHERE a.name_key = ?"
+    ).bind(key).first();
+  }
+
+  // 3) Anyone else: let them in, flagged for matching in /admin.
+  if (!guest) {
+    const res = await env.DB.prepare(
+      "INSERT INTO guests (name, name_key, unlisted) VALUES (?, ?, 1)"
+    ).bind(typed, key).run();
+    guest = { id: res.meta.last_row_id, name: typed };
+  }
 
   const sig = await hmacHex(env.SITE_PASSWORD || "", "guest:" + guest.id);
   const id = String(guest.id);
