@@ -128,7 +128,7 @@ function column(team, guests) {
 }
 
 function listSection(opts) {
-  const { icon, title, endpoint, items, placeholder, addLabel, openLabel } = opts;
+  const { duo, icon, title, endpoint, items, placeholder, addLabel, openLabel } = opts;
   const rows = items
     .map(
       (t) => `<li class="todo${t.done ? " done" : ""}">
@@ -147,7 +147,7 @@ function listSection(opts) {
     )
     .join("");
   const open = items.filter((t) => !t.done).length;
-  return `<section class="card">
+  return `<section class="card" data-duo="${duo || ""}">
     <h2><span class="medal">${icon}</span> ${title} <span class="cnt">${open} ${openLabel}</span></h2>
     <form class="add-form" method="post" action="${endpoint}">
       <input type="hidden" name="action" value="add" />
@@ -216,7 +216,7 @@ function roomsSection(rows, caps) {
     </div>`;
   }).join("");
 
-  return `<section class="card" id="rooms-card">
+  return `<section class="card" id="rooms-card" data-duo="🛁 Bert & Ernie present">
       <h2><span class="medal">🛏️</span> Room Assignments</h2>
       <p class="hint">Drag names into rooms (on your phone: press and hold, then drag). Up to ${ROOM_CAP} per room &mdash; bunk rooms can open a 3rd &amp; 4th spot. Drag a name back to <b>Unassigned</b> to take them out. Saves automatically.</p>
       <div class="legend">
@@ -298,7 +298,7 @@ function videographersSection(list) {
       </article>`;
     })
     .join("");
-  return `<section class="card" id="videographers">
+  return `<section class="card" id="videographers" data-duo="🎬 Siskel & Ebert present">
       <h2><span class="medal">🎥</span> Videographers <span class="cnt">${list.length} total</span></h2>
       ${pills ? `<div class="tally">${pills}</div>` : ""}
       <details class="v-add"${list.length ? "" : " open"}><summary>+ Add a videographer</summary>
@@ -391,8 +391,9 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>Admin · Jimphi Bachhhhhh Party</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>HQ · JIMPHIeld Day</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👯</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&family=Bowlby+One&family=Bungee+Shade&family=Rubik:wght@400;500;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <style>
     main { padding-top: 2rem; max-width: 1000px; }
@@ -519,23 +520,31 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
     .room-cell { white-space: nowrap; font-size: 0.85rem; }
     .todo-check { background: none; border: none; font-size: 1.25rem; cursor: pointer; line-height: 1; color: var(--ocean-deep); }
   </style>
+  <link rel="stylesheet" href="/admin-duos.css" />
 </head>
-<body>
+<body class="duo-admin">
+  <canvas id="sparkles" aria-hidden="true"></canvas>
+  <header class="hq">
+    <p class="hq-kicker">🎧 Mission Control 🎧</p>
+    <div class="hq-split"><span class="hq-l">JIMMY</span><span class="hq-amp"><span>&amp;</span></span><span class="hq-r">PHI</span></div>
+    <h1 class="hq-title"><span>JIMPHI</span>eld Day HQ</h1>
+    <p class="hq-sub">Behind the scenes of the greatest duo production ever staged · <a href="/">view the site →</a></p>
+  </header>
   <main>
-    ${listSection({ icon: "📝", title: "Things to Figure Out", endpoint: "/api/todos", items: todos, placeholder: "Nothing yet — add the first thing to sort out.", addLabel: "Add something to figure out…", openLabel: "open" })}
+    ${listSection({ icon: "📝", duo: "🔍 Sherlock & Watson present", title: "Things to Figure Out", endpoint: "/api/todos", items: todos, placeholder: "Nothing yet — add the first thing to sort out.", addLabel: "Add something to figure out…", openLabel: "open" })}
 
-    ${listSection({ icon: "💡", title: "Game Ideas", endpoint: "/api/gameideas", items: gameIdeas, placeholder: "No ideas yet — drop the first game idea here.", addLabel: "Add a game idea…", openLabel: "to try" })}
+    ${listSection({ icon: "💡", duo: "🎸 Bill & Ted present", title: "Game Ideas", endpoint: "/api/gameideas", items: gameIdeas, placeholder: "No ideas yet — drop the first game idea here.", addLabel: "Add a game idea…", openLabel: "to try" })}
 
     ${videographersSection(videographers)}
 
-    <section class="card">
+    <section class="card" data-duo="🏀 Shaq & Kobe present">
       <h2><span class="medal">🏟️</span> Team Builder</h2>
       <p class="hint">Drag a name (on your phone: press and hold, then drag) into a team's roster, into the <b>👑 Captain</b> slot to make them captain, or into <b>🚫 Not Playing</b> for folks sitting out. Max ${CAP} per team (captain included). Saves automatically. (Teams are 1–8 for now; we'll make them countries later.)</p>
       <div class="board" id="board">${board}</div>
       <p class="board-msg" id="board-msg" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="card">
+    <section class="card" data-duo="💍 Jimmy & Phi present">
       <h2><span class="medal">📋</span> Guest List &amp; RSVPs</h2>
       <div class="tally">
         <span class="pill"><b>${invited}</b> invited</span>
@@ -893,6 +902,7 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
       setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 3000);
     }
   </script>
+  <script src="/duos.js"></script>
 </body>
 </html>`;
 }
