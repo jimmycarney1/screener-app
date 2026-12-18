@@ -673,3 +673,67 @@ footer {
   font: inherit; font-size: 0.85rem; background: none; border: none; color: var(--red);
   text-decoration: underline; cursor: pointer; margin-left: 0.3rem;
 }
+
+/* ---------- Themes on the heat sheet ---------- */
+.bib .theme {
+  margin-top: 0.35rem;
+  background: #fff4c7;
+  border: 2px dashed var(--bib);
+  border-radius: 8px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.9rem;
+}
+.bib .theme strong { color: var(--bib); }
+.bib .theme.no-theme { background: #f3f4f6; border-color: #c7ccd3; color: #6b7280; }
+
+/* ---------- Costume Closet: name-tag stickers ---------- */
+.closet > h2 { color: var(--chalk); text-shadow: 0 3px 0 var(--grass-dark); }
+.closet-sub { color: var(--chalk); font-family: "Permanent Marker", cursive; font-size: 1.1rem; margin: -0.4rem 0 1.1rem; }
+.nametags { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.1rem; }
+.nametag {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+  transform: rotate(-1deg);
+  display: flex;
+  flex-direction: column;
+}
+.nametag:nth-child(2) { transform: rotate(1.2deg); }
+.nametag.featured { grid-column: 1 / -1; transform: rotate(-0.5deg); }
+.nt-head {
+  background: var(--tag);
+  color: #fff;
+  text-align: center;
+  padding: 0.55rem 0.5rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.nt-hello { font-family: "Bowlby One", sans-serif; font-size: 1.7rem; letter-spacing: 0.06em; }
+.nt-small { font-weight: 700; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.25rem; }
+.nt-body { padding: 0.9rem 1rem 1.1rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.25rem; }
+.nt-day { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #6b7280; }
+.nt-name { font-family: "Permanent Marker", cursive; font-size: 1.55rem; line-height: 1.15; color: var(--ink); }
+.featured .nt-name { font-size: 2.1rem; color: var(--tag); }
+.nt-hint { font-size: 0.92rem; color: #4b5563; }
+.duos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.5rem; }
+.duo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  box-shadow: 0 3px 0 var(--ink);
+  font-weight: 800;
+}
+.duo i { font-family: "Permanent Marker", cursive; font-style: normal; color: var(--tag); font-size: 1.15rem; }
+.closet-note { color: var(--chalk); text-align: center; margin-top: 1rem; font-weight: 600; }
+@media (max-width: 520px) { .nametag, .nametag:nth-child(2), .nametag.featured { transform: none; } }
+.bibs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 520px) { .bibs { grid-template-columns: 1fr; } }
+.bib .theme strong { color: var(--ink); background: linear-gradient(transparent 55%, color-mix(in srgb, var(--bib) 35%, transparent) 55%); }
+.nametags { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 520px) { .nametags { grid-template-columns: 1fr; } }
