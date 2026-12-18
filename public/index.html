@@ -18,36 +18,44 @@
   <meta name="description" content="You're invited! Get the details and RSVP inside." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bungee+Shade&family=Rubik:wght@400;500;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/fieldday.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎽</text></svg>" />
+  <link rel="stylesheet" href="/duos.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👯</text></svg>" />
 </head>
 <body>
+  <canvas id="sparkles" aria-hidden="true"></canvas>
+
   <!-- Pennant bunting -->
   <div class="pennants" aria-hidden="true">
-    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
   </div>
 
-  <header class="hero">
-    <p class="kicker">📣 Everybody report to the field! 📣</p>
+  <header class="hero duo-hero">
+    <p class="kicker">📣 A Dynamic Duo Production 📣</p>
+
+    <div class="split" aria-label="Jimmy and Phi">
+      <div class="half half-l"><span class="who">JIMMY</span><span class="role">the Peanut Butter</span></div>
+      <div class="amp" aria-hidden="true"><span>&amp;</span></div>
+      <div class="half half-r"><span class="who">PHI</span><span class="role">the Jelly</span></div>
+    </div>
+
     <h1 class="title"><span class="jp">JIMPHI</span><span class="eld">eld Day</span></h1>
-    <p class="subtitle">The Jimphi Bachhhhhh Party</p>
+    <p class="subtitle">The Jimphi Bachhhhhh Party &mdash; <em>the original dynamic duo</em> invites you</p>
     <p class="engagement">
       💍 We&rsquo;re <strong>so excited</strong> to celebrate our wedding
       with our best friends! 💍
     </p>
 
     <div class="rosettes">
-      <div class="rosette" style="--r1:#1f5fbf;--r2:#2f78e0;">
+      <div class="rosette" style="--r1:#ff3e9a;--r2:#ff74b8;">
         <div class="disc">
           <span class="ro-emoji">📍</span>
           <span class="ro-label">Host City</span>
           <span class="ro-value">Myrtle Beach</span>
         </div>
       </div>
-      <div class="rosette" style="--r1:#d62f3c;--r2:#ee4957;">
+      <div class="rosette" style="--r1:#12b5d8;--r2:#4fd8f0;">
         <div class="disc">
           <span class="ro-emoji">📅</span>
           <span class="ro-label">Field Day</span>
@@ -57,11 +65,16 @@
     </div>
   </header>
 
+  <div class="ticker" aria-label="Famous dynamic duos">
+    <div class="ticker-track"><span>PB &amp; J</span><span>Jimmy &amp; Phi ✨</span><span>Tarzan &amp; Jane</span><span>Shaq &amp; Kobe</span><span>Dory &amp; Nemo</span><span>Gaga &amp; Bradley</span><span>Larry &amp; Jerry</span><span>Cat &amp; Mouse</span><span>Edward &amp; Bella</span><span>Batman &amp; Robin</span><span>Mario &amp; Luigi</span><span>Bert &amp; Ernie</span><span>Thelma &amp; Louise</span><span>Spongebob &amp; Patrick</span><span>Lilo &amp; Stitch</span><span>Sonny &amp; Cher</span><span>Kenan &amp; Kel</span><span>Timon &amp; Pumbaa</span><span>Salt &amp; Pepper</span><span>Mac &amp; Cheese</span><span>PB &amp; J</span><span>Jimmy &amp; Phi ✨</span><span>Tarzan &amp; Jane</span><span>Shaq &amp; Kobe</span><span>Dory &amp; Nemo</span><span>Gaga &amp; Bradley</span><span>Larry &amp; Jerry</span><span>Cat &amp; Mouse</span><span>Edward &amp; Bella</span><span>Batman &amp; Robin</span><span>Mario &amp; Luigi</span><span>Bert &amp; Ernie</span><span>Thelma &amp; Louise</span><span>Spongebob &amp; Patrick</span><span>Lilo &amp; Stitch</span><span>Sonny &amp; Cher</span><span>Kenan &amp; Kel</span><span>Timon &amp; Pumbaa</span><span>Salt &amp; Pepper</span><span>Mac &amp; Cheese</span></div>
+  </div>
+
   <main>
-    <!-- Logistics: permission slip -->
-    <section class="slip">
+    <!-- Logistics -->
+    <section class="slip reveal">
+      <p class="presented">🌴 Tarzan &amp; Jane present</p>
       <div class="slip-head">
-        <h2>Permission Slip</h2>
+        <h2>The Mission Briefing</h2>
         <span class="slip-sub">a.k.a. Logistics 🧭</span>
       </div>
       <ul class="logistics">
@@ -72,10 +85,11 @@
       </ul>
     </section>
 
-    <!-- Schedule: race bibs on a track -->
-    <section class="track">
+    <!-- Schedule -->
+    <section class="track reveal">
+      <p class="presented on-dark">🐠 Dory &amp; Nemo present</p>
       <h2 class="on-dark">🗓️ The Heat Sheet</h2>
-      <p class="track-sub">Event schedule, lane by lane</p>
+      <p class="track-sub">Four days, perfectly seasoned</p>
       <ol class="bibs">
         <li class="bib" style="--bib:#1f5fbf;">
           <span class="bib-no">01</span>
@@ -109,8 +123,9 @@
       </ol>
     </section>
 
-    <!-- Themes: name-tag stickers -->
-    <section class="closet">
+    <!-- Themes -->
+    <section class="closet reveal">
+      <p class="presented on-dark">🎤 Lady Gaga &amp; Bradley Cooper present</p>
       <h2>🎭 The Costume Closet</h2>
       <p class="closet-sub">Nightly dress code &mdash; peel off a name tag and commit.</p>
       <div class="nametags">
@@ -122,25 +137,96 @@
           <div class="nt-head"><span class="nt-hello">HELLO</span><span class="nt-small">my theme is</span></div>
           <div class="nt-body"><span class="nt-day">Friday night</span><span class="nt-name">Mermaids &amp; Pirates 🧜‍♀️🏴‍☠️</span><span class="nt-hint">For the Opening Ceremonies out on the town.</span></div>
         </div>
-        <div class="nametag featured" style="--tag:#d62f3c;">
+        <div class="nametag featured" style="--tag:#ff3e9a;">
           <div class="nt-head"><span class="nt-hello">HELLO</span><span class="nt-small">my theme is</span></div>
           <div class="nt-body">
             <span class="nt-day">Saturday &middot; Field Day</span>
             <span class="nt-name">Dynamic Duos 👯</span>
-            <span class="nt-hint">Grab your other half and come as a famous pair:</span>
+            <span class="nt-hint">Grab your other half and come as a famous pair &mdash; like:</span>
             <div class="duos">
               <span class="duo"><b>PB</b><i>&amp;</i><b>J</b></span>
               <span class="duo"><b>Tarzan</b><i>&amp;</i><b>Jane</b></span>
+              <span class="duo"><b>Shaq</b><i>&amp;</i><b>Kobe</b></span>
+              <span class="duo"><b>Dory</b><i>&amp;</i><b>Nemo</b></span>
+              <span class="duo"><b>Gaga</b><i>&amp;</i><b>Bradley</b></span>
+              <span class="duo"><b>Larry David</b><i>&amp;</i><b>Seinfeld</b></span>
+              <span class="duo"><b>Cat</b><i>&amp;</i><b>Mouse</b></span>
               <span class="duo"><b>Edward</b><i>&amp;</i><b>Bella</b></span>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Duo generator -->
+      <div class="generator">
+        <p class="gen-title">🎰 Stuck? Spin the Duo-Matic 3000</p>
+        <div class="slot" aria-live="polite">
+          <span class="reel" id="reel-a">Peanut Butter</span>
+          <span class="slot-amp">&amp;</span>
+          <span class="reel" id="reel-b">Jelly</span>
+        </div>
+        <button type="button" id="spin" class="spin-btn">✨ Spin for a duo ✨</button>
+        <p class="gen-note">Results not legally binding. Partner sold separately.</p>
+      </div>
+
       <p class="closet-note">Wednesday&rsquo;s a no-costume warm-up. 🎬🌙</p>
     </section>
 
-    <!-- The field: taped polaroid -->
-    <section class="field-photo">
+    <!-- Meme break -->
+    <section class="memes reveal">
+      <p class="presented on-dark">🥨 Larry David &amp; Jerry Seinfeld present</p>
+      <h2>😂 Meme Break</h2>
+      <div class="meme-grid">
+
+        <figure class="meme drake">
+          <div class="drake-row nope"><span class="drake-face">🙅‍♂️</span><p>A normal bachelor party</p></div>
+          <div class="drake-row yep"><span class="drake-face">😍</span><p>8 hours of adult field day with a hungry hippo moon bounce</p></div>
+        </figure>
+
+        <figure class="meme tweet">
+          <div class="tweet-head"><span class="avatar">🧑‍💻</span><div><b>Literally Nobody</b><span>@nobody</span></div></div>
+          <p><b>Nobody:</b></p>
+          <p><b>Absolutely no one:</b></p>
+          <p><b>Jimmy:</b> builds a full website with a drag-and-drop room planner for his own bachelor party</p>
+          <div class="tweet-foot">♻️ 2.1K &nbsp; ❤️ 18.4K</div>
+        </figure>
+
+        <figure class="meme exp-real">
+          <div class="er"><span class="er-label">Expectation</span><span class="er-emoji">🏃‍♂️💨</span><p>&ldquo;I&rsquo;ll pace myself.&rdquo;</p></div>
+          <div class="er reality"><span class="er-label">Reality</span><span class="er-emoji">🦛😵‍💫</span><p>Found asleep in the ball pit at 4:12pm</p></div>
+        </figure>
+
+        <figure class="meme pigeon">
+          <div class="pigeon-stage">
+            <span class="pg-guy">🧍‍♂️</span>
+            <span class="pg-thing">🛟</span>
+          </div>
+          <p class="pg-cap pg-top">You, at Field Day</p>
+          <p class="pg-cap pg-bottom">Is this&hellip; an Olympic sport?</p>
+        </figure>
+
+        <figure class="meme brain">
+          <div class="brain-row"><span>🧠</span><p>Wearing a costume</p></div>
+          <div class="brain-row b2"><span>🧠✨</span><p>Wearing a couples costume</p></div>
+          <div class="brain-row b3"><span>🧠🌟</span><p>Your duo wins Field Day <i>in</i> the couples costume</p></div>
+          <div class="brain-row b4"><span>🌌🧠🌌</span><p>Tarzan &amp; Jane win the slip &rsquo;n slide relay barefoot</p></div>
+        </figure>
+
+        <figure class="meme dist">
+          <div class="dist-row">
+            <span class="dist-who"><span>👀</span><b>Your knees</b></span>
+            <span class="dist-who main"><span>🙂</span><b>You</b></span>
+            <span class="dist-who"><span>💦</span><b>The slip &rsquo;n slide</b></span>
+          </div>
+          <p class="dist-cap">&ldquo;Just one more run.&rdquo;</p>
+        </figure>
+
+      </div>
+    </section>
+
+    <!-- The field -->
+    <section class="field-photo reveal">
+      <p class="presented on-dark">🐱 Cat &amp; Mouse present</p>
       <h2>🏟️ The Field</h2>
       <figure class="polaroid">
         <span class="tape tape-l" aria-hidden="true"></span>
@@ -150,8 +236,9 @@
       </figure>
     </section>
 
-    <!-- Games: stations -->
-    <section class="stations">
+    <!-- Events -->
+    <section class="stations reveal">
+      <p class="presented on-dark">🏀 Shaq &amp; Kobe present</p>
       <h2>🥇 Field Day Events</h2>
       <p class="events-hint">The lineup so far (subject to change!) &mdash; tap a station to learn more 👇</p>
       <div class="event-list">
@@ -305,8 +392,9 @@
       <p class="more">&hellip;and more to come!</p>
     </section>
 
-    <!-- RSVP: sign-up clipboard -->
-    <section class="clipboard" id="rsvp">
+    <!-- RSVP -->
+    <section class="clipboard reveal" id="rsvp">
+      <p class="presented on-dark rsvp-presented">🥜 Peanut Butter &amp; Jelly present</p>
       <span class="clip" aria-hidden="true"></span>
       <div class="sheet">
         <h2>📝 Sign-Up Sheet</h2>
@@ -402,10 +490,11 @@
   </main>
 
   <footer>
-    <p>📣 See you on the field &middot; Myrtle Beach &middot; April 21&ndash;25 🍻</p>
+    <p class="foot-duo"><span>You</span> <i>&amp;</i> <span>Us</span></p>
+    <p>👯 The best duo is the one that shows up &middot; Myrtle Beach &middot; April 21&ndash;25 🍻</p>
   </footer>
 
-
   <script src="/app.js"></script>
+  <script src="/duos.js"></script>
 </body>
 </html>
