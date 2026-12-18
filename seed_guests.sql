@@ -12,7 +12,7 @@ INSERT INTO guests (name, name_key) VALUES ('Ben N', 'ben n');
 INSERT INTO guests (name, name_key) VALUES ('Renie', 'renie');
 INSERT INTO guests (name, name_key) VALUES ('Mo Lindz', 'mo lindz');
 INSERT INTO guests (name, name_key) VALUES ('Audrey', 'audrey');
-INSERT INTO guests (name, name_key) VALUES ('Ben H', 'ben h');
+INSERT INTO guests (name, name_key) VALUES ('Ben F', 'ben f');
 INSERT INTO guests (name, name_key) VALUES ('Lily Mannion', 'lily mannion');
 INSERT INTO guests (name, name_key) VALUES ('Ailee', 'ailee');
 INSERT INTO guests (name, name_key) VALUES ('Maley', 'maley');
