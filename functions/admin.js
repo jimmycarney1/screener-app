@@ -432,7 +432,7 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
   <title>HQ · JIMPHIeld Day</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👯</text></svg>" />
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&family=Bowlby+One&family=Bungee+Shade&family=Rubik:wght@400;500;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=1797619891" />
   <style>
     main { padding-top: 2rem; max-width: 1000px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
@@ -574,7 +574,7 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
     .match-row .keep-btn { background: none; color: var(--ocean-deep); border: 1.5px solid #d8cdf0; }
     .todo-check { background: none; border: none; font-size: 1.25rem; cursor: pointer; line-height: 1; color: var(--ocean-deep); }
   </style>
-  <link rel="stylesheet" href="/admin-duos.css" />
+  <link rel="stylesheet" href="/admin-duos.css?v=1797619891" />
 </head>
 <body class="duo-admin">
   <canvas id="sparkles" aria-hidden="true"></canvas>
@@ -965,7 +965,7 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
       setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 3000);
     }
   </script>
-  <script src="/duos.js"></script>
+  <script src="/duos.js?v=1797619891"></script>
 </body>
 </html>`;
 }
