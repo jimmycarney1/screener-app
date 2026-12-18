@@ -329,11 +329,15 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
       if (r.coming === "yes") coming++;
       if (r.competing === "yes") competing++;
 
-      const status = !has
-        ? '<span class="pending">— no response —</span>'
-        : r.coming === "yes"
-        ? '<span class="yes">Coming</span>'
-        : '<span class="no">Not coming</span>';
+      const cur = !has ? "" : r.coming === "yes" ? "yes" : "no";
+      const opt = (v, label) => `<option value="${v}"${cur === (v === "clear" ? "" : v) ? " selected" : ""}>${label}</option>`;
+      const status = `<form method="post" action="/api/guests" class="status-form">
+          <input type="hidden" name="action" value="status" />
+          <input type="hidden" name="id" value="${r.id}" />
+          <select name="value" class="status-sel st-${cur || "none"}" aria-label="RSVP status for ${esc(r.name)}">
+            ${opt("clear", "— no response —")}${opt("yes", "✅ Coming")}${opt("no", "❌ Not coming")}
+          </select>
+        </form>`;
       const via = has && r.rsvp_by_name ? ' <span class="via">(via ' + esc(r.rsvp_by_name) + ")</span>" : "";
       const compete =
         !has || r.coming !== "yes" ? "—" : r.competing === "yes" ? "🏅 Yes" : "Spectating";
@@ -552,6 +556,11 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
     .legend .st-none { background: #f3f6f8; }
     .legend .st-no { background: #fdf1f0; }
     .room-cell { white-space: nowrap; font-size: 0.85rem; }
+    .status-sel { font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.25rem 0.35rem; border-radius: 0.55rem; border: 1.5px solid #d8e6ee; background: #fff; cursor: pointer; }
+    .status-sel.st-yes { border-color: var(--green); background: #eafaf0; color: #137a3a; }
+    .status-sel.st-no { border-color: #f0b4ad; background: #fdf1f0; color: #a0464f; }
+    .status-sel.st-none { color: #8aa0ad; font-style: italic; }
+    .status-form { display: inline-block; }
     .unl-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; color: #a3166a; background: #ffe3f1; border-radius: 999px; padding: 0.05rem 0.5rem; white-space: nowrap; }
     .match-box { background: #fff7e0; border: 2px dashed #f0c84a; border-radius: 1rem; padding: 0.9rem; margin-bottom: 1.3rem; }
     .match-box h3 { font-size: 1.05rem; margin-bottom: 0.3rem; display: flex; gap: 0.5rem; align-items: center; }
@@ -589,7 +598,7 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
       <p class="board-msg" id="board-msg" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="card" data-duo="💍 Jimmy & Phi present">
+    <section class="card" id="guests" data-duo="💍 Jimmy & Phi present">
       <h2><span class="medal">📋</span> Guest List &amp; RSVPs</h2>
       <div class="tally">
         <span class="pill"><b>${invited}</b> invited</span>
@@ -627,6 +636,13 @@ function render(rows, todos, gameIdeas, roomCaps = {}, videographers = []) {
     const roomsMsg = document.getElementById("rooms-msg");
     const ROOTS = [board, rooms].filter(Boolean);
     document.querySelectorAll(".v-quick select").forEach((sel) => sel.addEventListener("change", () => sel.form.submit()));
+    document.querySelectorAll(".status-sel").forEach((sel) => sel.addEventListener("change", () => {
+      const row = sel.closest("tr");
+      const who = row ? row.cells[0].textContent.trim() : "this guest";
+      const label = sel.options[sel.selectedIndex].text;
+      if (confirm("Set " + who + " to " + label + "?")) sel.form.submit();
+      else sel.form.reset();
+    }));
     let dragId = null;
     let dragEl = null;
 

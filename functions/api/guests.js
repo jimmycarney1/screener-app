@@ -1,4 +1,4 @@
-// POST /api/guests — add, remove, approve or match a guest (admin only, HTTP Basic Auth).
+// POST /api/guests — add, remove, approve, match a guest, or set their RSVP status (admin only, HTTP Basic Auth).
 // Used by simple HTML forms on /admin, so it redirects back there.
 
 function normalize(name) {
@@ -46,6 +46,35 @@ export async function onRequestPost(context) {
         .bind(name, normalize(name), email, phone)
         .run();
     }
+  } else if (action === "status") {
+    // RSVP on someone's behalf from /admin: yes / no / clear.
+    const id = Number(form.get("id"));
+    const value = (form.get("value") || "").toString();
+    const g = Number.isInteger(id)
+      ? await env.DB.prepare("SELECT id, name FROM guests WHERE id = ?").bind(id).first()
+      : null;
+    if (g && value === "clear") {
+      await env.DB.prepare("DELETE FROM rsvps WHERE guest_id = ?").bind(id).run();
+    } else if (g && (value === "yes" || value === "no")) {
+      const existing = await env.DB.prepare("SELECT coming FROM rsvps WHERE guest_id = ?").bind(id).first();
+      if (!existing) {
+        await env.DB.prepare(
+          `INSERT INTO rsvps (guest_id, name, coming, competing, arrive, depart, note, game_ideas, rsvp_by, updated_at)
+           VALUES (?, ?, ?, NULL, NULL, NULL, 'Marked by Jimmy & Phi', '', NULL, datetime('now'))`
+        ).bind(id, g.name, value).run();
+      } else if (existing.coming !== value) {
+        // Keep their note/ideas; drop trip details that no longer apply when not coming.
+        await env.DB.prepare(
+          `UPDATE rsvps SET coming = ?,
+             competing = CASE WHEN ? = 'no' THEN NULL ELSE competing END,
+             arrive = CASE WHEN ? = 'no' THEN NULL ELSE arrive END,
+             depart = CASE WHEN ? = 'no' THEN NULL ELSE depart END,
+             updated_at = datetime('now')
+           WHERE guest_id = ?`
+        ).bind(value, value, value, value, id).run();
+      }
+    }
+    return new Response(null, { status: 303, headers: { Location: "/admin#guests" } });
   } else if (action === "approve") {
     // Keep an unlisted sign-up as a brand-new guest.
     const id = Number(form.get("id"));
